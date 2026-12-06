@@ -9,6 +9,7 @@
 | [`40-operations/`](40-operations/) | 配信・運用手順、セットアップ |
 | [`decisions/`](decisions/) | 設計判断の記録（ADR） |
 | [`notes/`](notes/) | 検討メモ・議論ログなど、整理前の資料 |
+| [`99-handover/`](99-handover/) | ChatGPT で作成した草案一式（引き継ぎ資料） |
 
 番号付きのディレクトリは、読む順番の目安です。
 
