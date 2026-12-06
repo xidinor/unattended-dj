@@ -1,0 +1,21 @@
+flowchart TB
+    W["Web Jukebox Engine"]
+    A["共通Player API"]
+    W <--> A
+
+    A <--> B["Player Agent"]
+    A <--> C["Player Agent"]
+    A <--> D["Player Agent"]
+
+    B <--> E["foobar2000 Adapter"]
+    C <--> F["VLC Adapter"]
+    D <--> G["その他Player Adapter"]
+
+    E <--> H["foobar2000"]
+    F <--> I["VLC"]
+    G <--> J["その他の音楽プレイヤー"]
+
+    classDef common fill:#dbeafe,stroke:#6092c0,color:#183653
+    classDef specific fill:#dcfce7,stroke:#579d75,color:#16452c
+    class W,A,B,C,D common
+    class E,F,G,H,I,J specific

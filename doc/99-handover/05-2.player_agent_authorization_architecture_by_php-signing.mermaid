@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph PC["再生用PC"]
+        K["機器認証用秘密鍵"]
+        A["Player Agent"]
+        S["HTTPリクエスト署名"]
+        K --> S
+        A --> S
+    end
+
+    subgraph SAKURA["さくらのレンタルサーバー"]
+        N["通常のHTTPS終端"]
+        V["PHP / 署名検証"]
+        R["タイムスタンプ・nonce検証"]
+        Q["機器識別・権限検証"]
+        P["Player API"]
+        D[("MySQL<br/>公開鍵・認証状態")]
+        N --> V
+        V --> R
+        R --> Q
+        Q --> P
+        V <--> D
+        R <--> D
+        P <--> D
+    end
+
+    S -->|HTTPS・署名付きPOST| N
+
+    classDef auth fill:#fef3c7,stroke:#b49a51,color:#654a13
+    class S,V,R,Q auth

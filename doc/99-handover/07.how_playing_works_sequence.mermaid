@@ -1,0 +1,41 @@
+sequenceDiagram
+    actor U as リスナー
+    participant W as PHP / Jukebox Engine
+    participant D as MySQL
+    participant A as Player Agent
+    participant P as Player Adapter
+
+    U->>W: 楽曲Bをリクエスト
+    W->>W: 認証・受付条件確認
+    W->>D: リクエスト登録
+    W-->>U: 受付完了
+
+    Note over A,P: 楽曲Aを再生中
+
+    P->>A: 再生位置通知
+    A->>W: POST /progress
+    W->>D: 再生状態更新
+
+    Note over A,P: 楽曲Aの終了が近づく
+
+    A->>W: POST /next-track
+    W->>D: 番組表・投票・リクエスト取得
+    W->>W: 次曲選曲
+    W->>D: 楽曲Bの予約確定
+    W-->>A: track_id / reservation_id
+    A->>P: 楽曲Bの再生準備
+    P-->>A: 準備完了
+
+    Note over A,P: 楽曲Aの再生終了
+
+    P->>A: 楽曲A終了
+    A->>W: POST /track-ended
+    W->>D: 再生履歴更新
+
+    P->>P: 楽曲B再生開始
+    P->>A: 楽曲B再生開始
+    A->>W: POST /track-started
+    W->>D: 予約消化・再生状態更新
+
+    U->>W: 現在の再生情報取得
+    W-->>U: 楽曲B・再生位置

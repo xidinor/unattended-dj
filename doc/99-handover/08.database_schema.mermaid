@@ -1,0 +1,25 @@
+erDiagram
+    USERS ||--o{ WEBAUTHN_CREDENTIALS : registers
+    USERS ||--o{ REQUESTS : submits
+    USERS ||--o{ VOTES : casts
+
+    STATIONS ||--o{ PLAYERS : has
+    STATIONS ||--o{ TRACKS : catalogs
+    STATIONS ||--o{ SCHEDULES : schedules
+    STATIONS ||--o{ PLAYLISTS : has
+    STATIONS ||--o{ VOTING_ROUNDS : opens
+
+    PLAYLISTS ||--o{ PLAYLIST_TRACKS : contains
+    TRACKS ||--o{ PLAYLIST_TRACKS : belongs
+
+    TRACKS ||--o{ REQUESTS : requested
+    TRACKS ||--o{ VOTES : selected
+    VOTING_ROUNDS ||--o{ VOTES : collects
+
+    PLAYERS ||--o{ RESERVATIONS : receives
+    TRACKS ||--o{ RESERVATIONS : reserved
+    PLAYERS ||--o{ PLAY_HISTORY : reports
+    TRACKS ||--o{ PLAY_HISTORY : played
+    RESERVATIONS o|--o| PLAY_HISTORY : consumed
+    PLAYERS ||--|| PLAYER_STATE : reports
+    PLAYERS ||--o{ API_OPERATIONS : executes

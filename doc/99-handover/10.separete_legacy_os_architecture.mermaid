@@ -1,0 +1,31 @@
+flowchart TB
+    W["さくら / PHP + MySQL"]
+    C["Cloudflare mTLS等"]
+
+    subgraph MODERN["サポート対象OS"]
+        A["Player Agent"]
+        K["証明書・秘密鍵"]
+        K --> A
+    end
+
+    subgraph LEGACY["隔離されたレガシーOS"]
+        B["Player Adapter"]
+        P["foobar2000"]
+        L[("楽曲ライブラリ")]
+        B <--> P
+        L --> P
+    end
+
+    I["配信エンコーダー"]
+    S["Icecast / SHOUTcast"]
+
+    W <-->|HTTPS| C
+    A <-->|mTLS| C
+    A <-->|認証付き限定通信| B
+    P --> I
+    I --> S
+
+    classDef modern fill:#dbeafe,stroke:#6092c0,color:#183653
+    classDef legacy fill:#fef3c7,stroke:#b49a51,color:#654a13
+    class A,K modern
+    class B,P,L legacy

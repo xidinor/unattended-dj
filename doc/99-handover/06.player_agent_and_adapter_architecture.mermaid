@@ -1,0 +1,53 @@
+flowchart TB
+    W["Web Jukebox Engine"]
+
+    subgraph PC["Windows PC"]
+        subgraph AGENT["Player Agent / C# .NET Framework 4.8"]
+            HTTP["HTTPS通信"]
+            AUTH["機器認証"]
+            RES["次曲予約管理"]
+            EVENT["再生イベント管理"]
+            RETRY["再送・通信障害処理"]
+            SYNC["楽曲カタログ同期"]
+            IPC["IPCインターフェース"]
+
+            HTTP <--> AUTH
+            HTTP <--> RES
+            HTTP <--> EVENT
+            HTTP <--> RETRY
+            HTTP <--> SYNC
+            RES <--> IPC
+            EVENT <--> IPC
+            SYNC <--> IPC
+        end
+
+        CERT["Windows証明書ストア"]
+        CERT --> AUTH
+
+        subgraph PLAYER["音楽プレイヤープロセス"]
+            subgraph ADAPTER["Player Adapter / C++"]
+                I["IPCインターフェース"]
+                E["再生イベント取得"]
+                Q["再生キュー操作"]
+                T["楽曲ID解決"]
+                I <--> E
+                I --> Q
+                I --> T
+                T --> Q
+            end
+
+            F["foobar2000本体"]
+            F --> E
+            Q --> F
+            F <--> L[("ローカル楽曲ライブラリ")]
+        end
+
+        IPC <-->|Named Pipe / ACL| I
+    end
+
+    HTTP <-->|認証付きHTTPS| W
+
+    classDef agent fill:#dbeafe,stroke:#6092c0,color:#183653
+    classDef adapter fill:#dcfce7,stroke:#579d75,color:#16452c
+    class HTTP,AUTH,RES,EVENT,RETRY,SYNC,IPC agent
+    class I,E,Q,T,F adapter

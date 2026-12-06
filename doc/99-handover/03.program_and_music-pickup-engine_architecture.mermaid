@@ -1,0 +1,31 @@
+flowchart TD
+    A["Player Agentから次曲取得要求"]
+    A --> B["機器認証・権限検証"]
+    B --> C{"確定済みの有効な予約があるか"}
+    C -->|Yes| R["既存の予約結果を返却"]
+    C -->|No| D["サーバー時刻取得"]
+    D --> S["現在の番組枠を判定"]
+    S --> M{"選曲モード"}
+
+    M --> P["Playlist<br/>通常選曲"]
+    M --> Q["Request<br/>先着順・優先順位"]
+    M --> V["Vote<br/>投票集計"]
+    M -.-> X["将来追加する選曲方式"]
+
+    P --> F["選曲候補"]
+    Q --> F
+    V --> F
+    X -.-> F
+
+    F --> G["再生可否・重複・除外条件の検証"]
+    G --> H{"有効な候補があるか"}
+    H -->|No| I["通常プレイリスト等へフォールバック"]
+    H -->|Yes| J["楽曲確定"]
+    I --> J
+    J --> K["DBトランザクション<br/>再生予約を確定"]
+    K --> L["track_id / reservation_id を返却"]
+
+    classDef mode fill:#dbeafe,stroke:#6092c0,color:#183653
+    classDef state fill:#dcfce7,stroke:#579d75,color:#16452c
+    class P,Q,V,X mode
+    class K,L,R state

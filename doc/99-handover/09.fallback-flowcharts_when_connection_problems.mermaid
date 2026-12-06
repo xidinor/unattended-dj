@@ -1,0 +1,25 @@
+flowchart TD
+    A["次曲取得要求"]
+    A --> B{"Web API応答"}
+    B -->|正常| C["楽曲ID・予約ID検証"]
+    B -->|タイムアウト・障害| D["制限付き再試行"]
+    D --> E{"復旧したか"}
+    E -->|Yes| C
+    E -->|No| F["ローカルフォールバック"]
+
+    C --> G{"楽曲を再生可能か"}
+    G -->|Yes| H["次曲として再生"]
+    G -->|No| I["再生失敗を通知"]
+    I --> F
+
+    F --> J["ローカルプレイリストから選曲"]
+    J --> K["放送継続"]
+    K --> L{"Web API復旧"}
+    L -->|No| J
+    L -->|Yes| M["再生状態・予約状態の再同期"]
+    M --> A
+
+    classDef normal fill:#dcfce7,stroke:#579d75,color:#16452c
+    classDef fallback fill:#fef3c7,stroke:#b49a51,color:#654a13
+    class C,H,M normal
+    class D,F,J,K fallback
