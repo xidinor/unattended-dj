@@ -1,0 +1,42 @@
+flowchart TB
+    U["リスナー / Webブラウザ"]
+    M["放送管理者"]
+
+    subgraph WEB["さくらのレンタルサーバー"]
+        F["Web Frontend"]
+        E["Jukebox Engine / PHP"]
+        API["Player API"]
+        DB[("MySQL 8.x")]
+        F <--> E
+        API <--> E
+        E <--> DB
+    end
+
+    subgraph PC["再生用PC"]
+        A["Player Agent"]
+        B["Player Adapter"]
+        P["foobar2000等"]
+        L[("ローカル楽曲ファイル")]
+        ENC["配信エンコーダー"]
+        A <--> B
+        B <--> P
+        L --> P
+        P --> ENC
+    end
+
+    CF["機器認証ゲートウェイ<br/>Cloudflare mTLS等"]
+    I["Icecast / SHOUTcast"]
+
+    U <-->|HTTPS・パスキー認証| F
+    M <-->|HTTPS・管理者認証| F
+    A -->|認証付きHTTPS要求| CF
+    CF <-->|HTTPS| API
+    ENC -->|音声ストリーム| I
+    I -->|音声配信| U
+
+    classDef web fill:#dbeafe,stroke:#6092c0,color:#183653
+    classDef player fill:#dcfce7,stroke:#579d75,color:#16452c
+    classDef auth fill:#fef3c7,stroke:#b49a51,color:#654a13
+    class F,E,API,DB web
+    class A,B,P,L,ENC,I player
+    class CF auth

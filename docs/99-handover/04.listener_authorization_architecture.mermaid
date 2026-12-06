@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor U as リスナー
+    participant B as Webブラウザ
+    participant K as パスキー認証器
+    participant W as PHP / WebAuthn
+    participant D as MySQL
+
+    U->>B: ログイン
+    B->>W: 認証開始要求
+    W->>D: チャレンジ保存
+    W-->>B: チャレンジ発行
+    B->>K: WebAuthn認証要求
+    K->>U: 生体認証・PIN等
+    U-->>K: 利用者確認
+    K-->>B: 署名済み認証応答
+    B->>W: 認証応答送信
+    W->>D: 公開鍵・チャレンジ取得
+    W->>W: 署名・Origin・RP ID等を検証
+    W-->>B: セッションCookie発行
+
+    Note over B,W: 以降は認証済みセッションを使用
+
+    U->>B: 楽曲リクエスト
+    B->>W: POST + Cookie + CSRF Token
+    W->>W: 権限・受付時刻・回数制限確認
+    W->>D: リクエスト登録
+    W-->>B: 受付結果

@@ -1,0 +1,37 @@
+flowchart TB
+    subgraph PC["再生用PC"]
+        K["クライアント証明書・秘密鍵"]
+        A["Player Agent"]
+        K --> A
+    end
+
+    subgraph CF["Cloudflare"]
+        T["mTLS終端"]
+        V{"証明書検証"}
+        W["WAF・アクセス制御"]
+        H["信頼済み機器情報の付与"]
+        T --> V
+        V -->|成功| W
+        W --> H
+        V -->|失敗| X["アクセス拒否"]
+    end
+
+    subgraph SAKURA["さくらのレンタルサーバー"]
+        N["Nginx / Apache"]
+        O{"オリジン認証"}
+        P["PHP / Player API"]
+        D[("MySQL")]
+        N --> O
+        O -->|成功| P
+        O -->|失敗| Y["アクセス拒否"]
+        P <--> D
+    end
+
+    A <-->|mTLS| T
+    H -->|HTTPS・オリジン認証情報| N
+    Z["第三者による直接アクセス"] -.-> N
+
+    classDef auth fill:#fef3c7,stroke:#b49a51,color:#654a13
+    classDef reject fill:#fee2e2,stroke:#bb6666,color:#712c2c
+    class T,V,W,H,O auth
+    class X,Y reject

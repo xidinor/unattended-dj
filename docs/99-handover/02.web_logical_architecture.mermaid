@@ -1,0 +1,58 @@
+flowchart TB
+    U["リスナー"]
+    M["管理者"]
+    P["Player Agent"]
+
+    subgraph PHP["PHPアプリケーション"]
+        UA["公開Web / Listener API"]
+        MA["管理画面 / Admin API"]
+        PA["Player API"]
+
+        WA["WebAuthn・セッション認証"]
+        AA["管理者権限検証"]
+        DA["機器認証・権限検証"]
+
+        UA --> WA
+        MA --> AA
+        PA --> DA
+
+        subgraph CORE["Jukebox Engine"]
+            R["リクエスト受付"]
+            V["投票管理"]
+            S["番組編成"]
+            C["楽曲カタログ管理"]
+            E["選曲エンジン"]
+            Q["再生予約・状態管理"]
+            H["再生履歴管理"]
+
+            S --> E
+            R --> E
+            V --> E
+            C --> E
+            E --> Q
+            Q --> H
+        end
+
+        WA --> R
+        WA --> V
+        WA --> C
+        AA --> S
+        AA --> C
+        DA --> E
+        DA --> Q
+        DA --> H
+        DA --> C
+
+        DAL["データアクセス層 / PDO"]
+        CORE <--> DAL
+    end
+
+    U <-->|HTTPS| UA
+    M <-->|HTTPS| MA
+    P <-->|HTTPS / JSON| PA
+    DAL <--> DB[("MySQL / InnoDB")]
+
+    classDef auth fill:#fef3c7,stroke:#b49a51,color:#654a13
+    classDef core fill:#dbeafe,stroke:#6092c0,color:#183653
+    class WA,AA,DA auth
+    class R,V,S,C,E,Q,H core

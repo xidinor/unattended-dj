@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph PC["再生用PC"]
+        K["クライアント証明書・秘密鍵"]
+        A["Player Agent"]
+        K --> A
+    end
+
+    subgraph SERVER["Webサーバー"]
+        T["Nginx / Apache<br/>TLS終端"]
+        CA["信頼するクライアントCA"]
+        V{"クライアント証明書検証"}
+        I["認証済み機器識別情報"]
+        P["PHP / Player API"]
+        D[("MySQL")]
+
+        CA --> V
+        T --> V
+        V -->|成功| I
+        I --> P
+        P <--> D
+        V -->|失敗| X["接続拒否"]
+    end
+
+    A <-->|mTLS| T
+
+    classDef auth fill:#fef3c7,stroke:#b49a51,color:#654a13
+    class T,CA,V,I auth
