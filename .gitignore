@@ -1,0 +1,6 @@
+# Phase 0 プローブの実設定（鍵・DB パスワードを含む）
+tools/phase0/server/udj-probe/probe-config.php
+
+# 検証スクリプトの結果ファイル
+phase0-*-results-*.json
+phase0-*-log-*.csv

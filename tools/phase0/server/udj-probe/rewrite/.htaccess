@@ -1,0 +1,7 @@
+# Authorization ヘッダーを PHP に渡すための定番の回避策。
+# plain/ との比較用に、このフォルダにだけ置いています。
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
